@@ -1,145 +1,92 @@
 # Contributing
 
+Thank you for considering a contribution to GeetAI Template Engine.
+
 ## Development Setup
 
 ```bash
-git clone https://github.com/geetai/template-engine.git
-cd template-engine
+git clone https://github.com/filmyplatform2020-eng/geetai-template-engine.git
+cd geetai-template-engine
 npm install
 npm run dev
 ```
 
----
+## Before You Start
+
+- Search existing issues and pull requests to avoid duplicate work.
+- For substantial changes, open an issue first to discuss the proposed approach.
+- Do not include credentials, API keys, private customer data, or production secrets in commits or issue reports.
+- Keep changes focused and explain user-visible effects.
 
 ## Code Standards
 
-### Architecture Rules
+### Architecture
 
-- **No circular imports** — the layered DAG must be maintained. `app/ → components/ → engine/ → cms/ + data/`. Never import from a higher layer.
-- **No JSX in `engine/`** — engines are pure logic modules. Keep UI in `components/`.
-- **Single type hub** — `Product` type is defined in `engine/product/types.ts`. Do not redefine it elsewhere.
-- **Server/client separation** — data fetching and metadata in server components. Interactivity in client components.
+- Preserve the unidirectional dependency structure documented in [ARCHITECTURE.md](./ARCHITECTURE.md).
+- Avoid circular imports.
+- Keep engine modules independent of UI components.
+- Reuse the shared product types rather than introducing duplicate definitions.
+- Maintain the separation between server-side data access and client-side interactivity.
 
 ### TypeScript
 
-- Strict mode enabled
-- `tsc --noEmit` must pass before any PR
-- No `any` types. Use `unknown` and type guards when necessary
-- No `as` type assertions unless absolutely unavoidable
+- Keep strict type checking enabled.
+- Avoid `any`; prefer `unknown` with explicit type guards.
+- Avoid type assertions unless they are justified.
+- Run `npm run typecheck` before submitting.
 
-### Naming Conventions
+### Naming and Styling
 
-- **Files**: `kebab-case.ts` for utilities, `PascalCase.tsx` for components
-- **Components**: PascalCase
-- **Functions**: camelCase
-- **Types/Interfaces**: PascalCase
-- **Constants**: UPPER_SNAKE_CASE for config values, camelCase for module-level constants
+- Use `kebab-case.ts` for utility files and `PascalCase.tsx` for React components.
+- Use PascalCase for components and types, camelCase for functions, and descriptive constant names.
+- Use the existing Tailwind and theme-token conventions.
+- Avoid hard-coded theme values when a theme token exists.
 
-### CSS/Tailwind
+## Tests and Quality Checks
 
-- Use Tailwind utility classes for styling
-- CSS custom properties from the theme engine for theming (e.g., `var(--primary)`)
-- Component-level styles in `globals.css` only for keyframe animations
-- No CSS module files
+Run the relevant checks before opening a pull request:
 
----
+```bash
+npm run lint
+npm run typecheck
+npm run test:run
+npm run build
+```
+
+For UI changes, also run the applicable Playwright tests:
+
+```bash
+npx playwright install chromium
+npm run test:e2e
+```
+
+If a check cannot be run, state that clearly in the pull request and include the reason.
 
 ## Pull Request Process
 
-1. Create a feature branch from `main`
-2. Write or update tests as needed
-3. Run the full quality check:
-   ```bash
-   npm run lint
-   npm run typecheck
-   npm run test:run
-   npm run build
-   ```
-4. If adding or changing components, verify E2E tests pass:
-   ```bash
-   npx playwright install --with-deps chromium
-   npm run test:e2e
-   ```
-5. Open a PR against `main` with a descriptive title and summary of changes
+1. Create a focused branch from `main`.
+2. Make the smallest coherent change.
+3. Add or update tests and documentation where appropriate.
+4. Run the relevant quality checks.
+5. Open a pull request against `main`.
+6. Describe the problem, the implementation, testing performed, and any configuration changes.
+7. Link related issues and include screenshots for visible UI changes when useful.
 
----
+A maintainer may request changes before merging.
 
-## Testing
+## Reporting Bugs
 
-### Unit Tests (Vitest)
+Open a GitHub issue with:
+- A clear, descriptive title.
+- Steps to reproduce the problem.
+- Expected and actual behavior.
+- Relevant logs with secrets removed.
+- Environment details such as Node.js and browser versions.
 
-```bash
-npm run test:run        # Single run
-npm test                # Watch mode
-npm run test -- --coverage  # With coverage
-```
+## Security Issues
 
-Test files co-locate with source files as `*.test.ts`. Current test areas:
+Do not disclose vulnerabilities in public issues or pull requests. Follow [SECURITY.md](./SECURITY.md).
 
-- `engine/seo/` — SEO generation
-- `engine/affiliate/` — Buy link sorting and pricing
-- `engine/search/` — Product search scoring
-- `engine/personalization/` — Related products and trending
+## License
 
-### E2E Tests (Playwright)
-
-```bash
-npm run test:e2e         # Headless
-npm run test:e2e:ui      # UI mode
-```
-
-Test files in `e2e/`:
-- `navigation.spec.ts` — Page loads, navigation, keyboard shortcuts
-- `review-page.spec.ts` — Product review page rendering
-- `search.spec.ts` — Search modal functionality
-- `a11y.spec.ts` — Accessibility checks
-
-### Adding Tests
-
-- Unit tests should test logic in isolation (mock data, not the CMS)
-- E2E tests should test user flows from the browser
-- Accessibility tests should check ARIA labels, keyboard navigation, and semantic HTML
-
----
-
-## Adding a New Product
-
-```bash
-npm run new-product
-```
-
-Follow the interactive prompts. For manual creation, see [PRODUCT_SCHEMA.md](./PRODUCT_SCHEMA.md).
-
----
-
-## Adding a New Template
-
-See [TEMPLATE_REGISTRY.md](./TEMPLATE_REGISTRY.md).
-
----
-
-## Adding a New Theme
-
-See [THEME_ENGINE.md](./THEME_ENGINE.md).
-
----
-
-## Adding a New CMS Provider
-
-See [CMS.md](./CMS.md).
-
----
-
-## Code Review Checklist
-
-- [ ] No circular imports introduced
-- [ ] `engine/` contains no JSX
-- [ ] Product type not redefined
-- [ ] Server/client component split is correct
-- [ ] Tests pass (`npm run test:run`)
-- [ ] TypeScript compiles (`npm run typecheck`)
-- [ ] Lint passes (`npm run lint`)
-- [ ] Build succeeds (`npm run build`)
-- [ ] No `any` types added
-- [ ] No hardcoded theme values — use CSS custom properties from theme engine
-- [ ] New components follow existing patterns (animation variants, glass styling, etc.)
+By submitting a contribution, you agree that your contribution is provided under the MIT License that applies to this repository.
